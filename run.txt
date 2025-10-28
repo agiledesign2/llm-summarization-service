@@ -1,0 +1,30 @@
+curl -v http://localhost:8000/v1/healthz
+
+curl -v http://localhost:8000/docs
+curl -v http://localhost:8000/redoc
+
+curl -v -X POST http://localhost:8000/v1/summarize -H "Authorization: Bearer key_one" -H "Content-Type: application/json" -d '{"text":"This is a test document to summarize. Include a few sentences so fallback/LLM behavior can be observed.","lang":"auto","max_tokens":100,"tone":"neutral"}'
+
+$payload = @{ text = "This is a test document to summarize. Include a few sentences so fallback/LLM behavior can be observed."; lang="auto"; max_tokens=100; tone="neutral" } | ConvertTo-Json
+curl -v -X POST http://localhost:8000/v1/summarize -H "Authorization: Bearer key_one" -H "Content-Type: application/json" -d $payload
+
+curl -v -X POST http://localhost:8000/v1/summarize -H "Authorization: Bearer invalid_key" -H "Content-Type: application/json" -d '{"text":"short text","lang":"auto","max_tokens":50,"tone":"neutral"}'
+
+curl --% -v -X POST http://localhost:8000/v1/summarize -H "Authorization: Bearer invalid_key" -H "Content-Type: application/json" -d '{"text":"short text","lang":"auto","max_tokens":50,"tone":"neutral"}'
+
+curl -v -X POST http://localhost:8000/v1/summarize \
+  -H "Authorization: Bearer key_one" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+
+# create JSON payload with text > 50,000 chars (bash)
+python - <<'PY' > /tmp/oversize.json
+import json
+print(json.dumps({"text":"%s"%("A"*50001),"lang":"auto","max_tokens":100,"tone":"neutral"}))
+PY
+
+curl -v -X POST http://localhost:8000/v1/summarize \
+  -H "Authorization: Bearer key_one" \
+  -H "Content-Type: application/json" \
+  --data-binary @/tmp/oversize.json
+

@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - API_KEYS_ALLOWED=key_one,key_two,key_three
+      - LLM_PROVIDER=openai
+      - PROVIDER_API_KEY=sk-123...abc
+      - SUMMARY_MAX_TOKENS=150
+      - LANG_DEFAULT=auto
+      - REQUEST_TIMEOUT_MS=8000
+      - CORS_ORIGINS=https://app.example.com,http://localhost:3000
+    volumes:
+      - .:/app
+    depends_on:
+      - redis
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/v1/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  redis:
+    image: "redis:alpine"
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

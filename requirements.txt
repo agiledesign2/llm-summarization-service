@@ -1,0 +1,13 @@
+FastAPI
+uvicorn
+pydantic
+pydantic-settings
+gensim
+scikit-learn
+sumy
+httpx
+python-dotenv
+pytest
+pytest-asyncio
+loguru
+openai
